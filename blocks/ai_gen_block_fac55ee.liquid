@@ -1,0 +1,282 @@
+{% doc %}
+  @prompt
+    Generate a custom Elementor block with the following features:
+    
+    1. A section containing:
+    
+    * Title
+    * Image
+    
+    2. Section Layout:
+    
+    * Content Width: Boxed
+    * Allow custom width adjustment via control
+    
+    3. Title Settings:
+    
+    * Option to choose alignment:
+    
+      * Left
+      * Center
+      * Right
+    
+    4. Image Settings:
+    
+    * Option to choose alignment:
+    
+      * Left
+      * Center
+      * Right
+    
+    5. Controls should be available inside Elementor Editor.
+    
+    6. Clean responsive structure for Desktop, Tablet, and Mobile.
+    , Title is H2 tag (remove choose size)
+    
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-elementor-section-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: 40px 20px;
+  }
+
+  .ai-elementor-container-{{ ai_gen_id }} {
+    max-width: {{ block.settings.container_width }}px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .ai-elementor-title-{{ ai_gen_id }} {
+    margin: 0 0 24px 0;
+    text-align: {{ block.settings.title_alignment }};
+    color: {{ block.settings.title_color }};
+    line-height: 1.2;
+  }
+
+  .ai-elementor-image-wrapper-{{ ai_gen_id }} {
+    text-align: {{ block.settings.image_alignment }};
+    margin: 0;
+  }
+
+  .ai-elementor-image-{{ ai_gen_id }} {
+    max-width: 100%;
+    height: auto;
+    display: inline-block;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-elementor-image-placeholder-{{ ai_gen_id }} {
+    display: inline-block;
+    max-width: 100%;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-elementor-image-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: auto;
+    max-width: 600px;
+    display: block;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-elementor-section-{{ ai_gen_id }} {
+      padding: 30px 15px;
+    }
+
+    .ai-elementor-container-{{ ai_gen_id }} {
+      max-width: 100%;
+    }
+
+    .ai-elementor-title-{{ ai_gen_id }} {
+      margin-bottom: 20px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .ai-elementor-section-{{ ai_gen_id }} {
+      padding: 20px 10px;
+    }
+
+    .ai-elementor-title-{{ ai_gen_id }} {
+      margin-bottom: 16px;
+    }
+  }
+{% endstyle %}
+
+<elementor-section-{{ ai_gen_id }}
+  class="ai-elementor-section-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-elementor-container-{{ ai_gen_id }}">
+    {% if block.settings.title != blank %}
+      <h2 class="ai-elementor-title-{{ ai_gen_id }}">
+        {{ block.settings.title }}
+      </h2>
+    {% endif %}
+
+    <div class="ai-elementor-image-wrapper-{{ ai_gen_id }}">
+      {% if block.settings.image %}
+        <img
+          src="{{ block.settings.image | image_url: width: 1200 }}"
+          alt="{{ block.settings.image.alt | escape }}"
+          class="ai-elementor-image-{{ ai_gen_id }}"
+          loading="lazy"
+          width="{{ block.settings.image.width }}"
+          height="{{ block.settings.image.height }}"
+        >
+      {% else %}
+        <div class="ai-elementor-image-placeholder-{{ ai_gen_id }}">
+          {{ 'image' | placeholder_svg_tag }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</elementor-section-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ElementorSection{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.initSection();
+      }
+
+      initSection() {
+        const container = this.querySelector('.ai-elementor-container-{{ ai_gen_id }}');
+        if (container) {
+          this.observeResize(container);
+        }
+      }
+
+      observeResize(element) {
+        if ('ResizeObserver' in window) {
+          const resizeObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+              this.handleResize(entry.contentRect.width);
+            }
+          });
+          resizeObserver.observe(element);
+        }
+      }
+
+      handleResize(width) {
+        const title = this.querySelector('.ai-elementor-title-{{ ai_gen_id }}');
+        if (title && width < 480) {
+          title.style.wordBreak = 'break-word';
+        }
+      }
+    }
+
+    customElements.define('elementor-section-{{ ai_gen_id }}', ElementorSection{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Elementor section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Container width",
+      "min": 600,
+      "max": 1440,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "header",
+      "content": "Title"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Section title"
+    },
+    {
+      "type": "select",
+      "id": "title_alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Color",
+      "default": "#222222"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "select",
+      "id": "image_alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Elementor section"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

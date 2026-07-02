@@ -1,0 +1,916 @@
+{{ 'section-product-features.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign title_font_family = 'var(--font-heading-family)'
+  assign title_font_weight = 'var(--font-heading-weight)'
+  assign subtitle_font_family = 'var(--font-body-family)'
+  assign subtitle_font_weight = 'var(--font-body-weight)'
+  assign text_font_family = 'var(--font-body-family)'
+  assign text_font_weight = 'var(--font-body-weight)'
+
+  case section.settings.title_font_family
+    when 'body'
+      assign title_font_family = 'var(--font-body-family)'
+      assign title_font_weight = 'var(--font-body-weight)'
+    when 'accent'
+      assign title_font_family = 'var(--font-accent-family)'
+      assign title_font_weight = 'var(--font-accent-weight)'
+    when 'display'
+      assign title_font_family = 'var(--font-display-family)'
+      assign title_font_weight = 'var(--font-display-weight)'
+  endcase
+
+  case section.settings.subtitle_font_family
+    when 'heading'
+      assign subtitle_font_family = 'var(--font-heading-family)'
+      assign subtitle_font_weight = 'var(--font-heading-weight)'
+    when 'accent'
+      assign subtitle_font_family = 'var(--font-accent-family)'
+      assign subtitle_font_weight = 'var(--font-accent-weight)'
+    when 'display'
+      assign subtitle_font_family = 'var(--font-display-family)'
+      assign subtitle_font_weight = 'var(--font-display-weight)'
+  endcase
+
+  case section.settings.text_font_family
+    when 'heading'
+      assign text_font_family = 'var(--font-heading-family)'
+      assign text_font_weight = 'var(--font-heading-weight)'
+    when 'accent'
+      assign text_font_family = 'var(--font-accent-family)'
+      assign text_font_weight = 'var(--font-accent-weight)'
+    when 'display'
+      assign text_font_family = 'var(--font-display-family)'
+      assign text_font_weight = 'var(--font-display-weight)'
+  endcase
+
+  if section.settings.title_font_weight != 'default'
+    assign title_font_weight = section.settings.title_font_weight
+  endif
+
+  if section.settings.subtitle_font_weight != 'default'
+    assign subtitle_font_weight = section.settings.subtitle_font_weight
+  endif
+
+  assign container = ''
+  if section.settings.container == 'container'
+    assign container = 'container'
+  elsif section.settings.container == 'container-fluid'
+    assign container = 'container-fluid'
+  else
+    assign container = 'container-fluid px-0'
+  endif
+
+  assign section_subheading_plain = section.settings.subheading | strip_html | strip
+-%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.mobile_padding_top }}px;
+    padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  }
+
+  #ProductFeatures-{{ section.id }} {
+    --product-features-background: {{ section.settings.section_background }};
+    --product-features-heading-color: {{ section.settings.heading_color }};
+    --product-features-heading-spacing-mobile: {{ section.settings.heading_spacing_mobile }}px;
+    --product-features-heading-spacing-desktop: {{ section.settings.heading_spacing_desktop }}px;
+    --product-features-heading-margin-bottom-mobile: {% if section_subheading_plain != blank %}{{ section.settings.subheading_top_spacing_mobile }}px{% else %}{{ section.settings.heading_spacing_mobile }}px{% endif %};
+    --product-features-heading-margin-bottom-desktop: {% if section_subheading_plain != blank %}{{ section.settings.subheading_top_spacing_desktop }}px{% else %}{{ section.settings.heading_spacing_desktop }}px{% endif %};
+    --product-features-section-subheading-color: {{ section.settings.subheading_color }};
+    --product-features-section-subheading-align: {{ section.settings.subheading_alignment }};
+    --product-features-section-subheading-width: {{ section.settings.subheading_width }}px;
+    --product-features-section-subheading-spacing-mobile: {{ section.settings.subheading_spacing_mobile }}px;
+    --product-features-section-subheading-spacing-desktop: {{ section.settings.subheading_spacing_desktop }}px;
+    --product-features-columns-desktop: {{ section.settings.columns_desktop }};
+    --product-features-gap-mobile: {{ section.settings.gap_mobile }}px;
+    --product-features-gap-desktop: {{ section.settings.gap_desktop }}px;
+    --product-features-image-ratio: {% if section.settings.image_ratio == 0 %}auto{% else %}{{ section.settings.image_ratio }}{% endif %};
+    --product-features-image-height-mobile: {% if section.settings.image_ratio == 0 %}auto{% else %}{{ section.settings.image_height_mobile }}px{% endif %};
+    --product-features-image-height-desktop: {% if section.settings.image_ratio == 0 %}auto{% else %}{{ section.settings.image_height_desktop }}px{% endif %};
+    --product-features-image-render-height: {% if section.settings.image_ratio == 0 %}auto{% else %}100%{% endif %};
+    --product-features-image-object-fit: {% if section.settings.image_ratio == 0 %}contain{% else %}cover{% endif %};
+    --product-features-image-spacing-mobile: {{ section.settings.image_spacing_mobile }}px;
+    --product-features-image-spacing-desktop: {{ section.settings.image_spacing_desktop }}px;
+    --product-features-title-color: {{ section.settings.title_color }};
+    --product-features-title-font-family: {{ title_font_family }};
+    --product-features-title-font-weight: {{ title_font_weight }};
+    --product-features-title-font-style: {{ section.settings.title_font_style }};
+    --product-features-title-text-transform: {{ section.settings.title_text_transform }};
+    --product-features-title-letter-spacing: {{ section.settings.title_letter_spacing }}px;
+    --product-features-title-size-mobile: {{ section.settings.title_size_mobile }}rem;
+    --product-features-title-size-desktop: {{ section.settings.title_size_desktop }}rem;
+    --product-features-subtitle-color: {{ section.settings.subtitle_color }};
+    --product-features-subtitle-font-family: {{ subtitle_font_family }};
+    --product-features-subtitle-font-weight: {{ subtitle_font_weight }};
+    --product-features-subtitle-font-style: {{ section.settings.subtitle_font_style }};
+    --product-features-subtitle-text-transform: {{ section.settings.subtitle_text_transform }};
+    --product-features-subtitle-letter-spacing: {{ section.settings.subtitle_letter_spacing }}px;
+    --product-features-subtitle-size-mobile: {{ section.settings.subtitle_size_mobile }}rem;
+    --product-features-subtitle-size-desktop: {{ section.settings.subtitle_size_desktop }}rem;
+    --product-features-body-color: {{ section.settings.body_color }};
+    --product-features-body-font-family: {{ text_font_family }};
+    --product-features-body-font-weight: {{ text_font_weight }};
+    --product-features-body-font-style: {{ section.settings.text_font_style }};
+    --product-features-body-text-transform: {{ section.settings.text_text_transform }};
+    --product-features-body-letter-spacing: {{ section.settings.text_letter_spacing }}px;
+    --product-features-body-line-height: {{ section.settings.text_line_height }};
+    --product-features-body-size-mobile: {{ section.settings.body_size_mobile }}rem;
+    --product-features-body-size-desktop: {{ section.settings.body_size_desktop }}rem;
+    --product-features-label-color: {{ section.settings.label_color }};
+    --product-features-divider-color: {{ section.settings.divider_color }};
+    --product-features-divider-display: {% if section.settings.show_dividers %}block{% else %}none{% endif %};
+    --product-features-spec-divider-width: {% if section.settings.show_dividers %}0.1rem{% else %}0{% endif %};
+    --product-features-spec-padding-mobile: {{ section.settings.spec_padding_mobile }}px;
+    --product-features-spec-padding-desktop: {{ section.settings.spec_padding_desktop }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div id="ProductFeatures-{{ section.id }}" class="product-features section-{{ section.id }}-padding">
+  <div class="{{ container }}">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="product-features__heading {{ section.settings.heading_size }}">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if section_subheading_plain != blank -%}
+      <div class="product-features__section-subheading rte">{{ section.settings.subheading }}</div>
+    {%- endif -%}
+
+    <div class="product-features__grid">
+      {%- for block in section.blocks -%}
+        <article
+          class="product-features__item"
+          style="
+            --product-features-item-title-align: {{ block.settings.title_alignment | default: 'left' }};
+            --product-features-item-text-align: {{ block.settings.text_alignment | default: 'left' }};
+            --product-features-item-spec-divider-color: {{ block.settings.spec_divider_color | default: section.settings.divider_color }};
+            --product-features-item-spec-divider-width: {% if block.settings.show_spec_dividers == false %}0{% else %}0.1rem{% endif %};
+          "
+          {{ block.shopify_attributes }}
+        >
+          <div class="product-features__media">
+            {%- if block.settings.image != blank -%}
+              <img
+                srcset="
+                  {%- if block.settings.image.width >= 375 -%}{{ block.settings.image | image_url: width: 375 }} 375w,{%- endif -%}
+                  {%- if block.settings.image.width >= 550 -%}{{ block.settings.image | image_url: width: 550 }} 550w,{%- endif -%}
+                  {%- if block.settings.image.width >= 750 -%}{{ block.settings.image | image_url: width: 750 }} 750w,{%- endif -%}
+                  {%- if block.settings.image.width >= 1100 -%}{{ block.settings.image | image_url: width: 1100 }} 1100w,{%- endif -%}
+                  {{ block.settings.image | image_url }} {{ block.settings.image.width }}w
+                "
+                sizes="(min-width: 750px) 33vw, 100vw"
+                src="{{ block.settings.image | image_url: width: 900 }}"
+                loading="lazy"
+                alt="{{ block.settings.image.alt | escape }}"
+                width="{{ block.settings.image.width }}"
+                height="{{ block.settings.image.width | divided_by: block.settings.image.aspect_ratio | round }}"
+              >
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </div>
+
+          {%- if block.settings.title != blank -%}
+            <h3 class="product-features__title">
+              {{
+                block.settings.title
+                | replace: 'p>', 'span>'
+                | replace: 'h1>', 'span>'
+                | replace: 'h2>', 'span>'
+                | replace: 'h3>', 'span>'
+                | replace: 'h4>', 'span>'
+                | replace: 'h5>', 'span>'
+                | replace: 'h6>', 'span>'
+              }}
+            </h3>
+          {%- endif -%}
+
+          {%- if block.settings.subtitle != blank -%}
+            <h4 class="product-features__subtitle">{{ block.settings.subtitle }}</h4>
+          {%- endif -%}
+
+          {%- if block.settings.text != blank -%}
+            <div class="product-features__text">{{ block.settings.text }}</div>
+          {%- endif -%}
+
+          {%- assign specs = block.settings.specs | newline_to_br | split: '<br />' -%}
+          {%- if block.settings.specs != blank -%}
+            <dl class="product-features__specs">
+              {%- for spec in specs -%}
+                {%- assign spec_text = spec | strip -%}
+                {%- if spec_text != blank -%}
+                  {%- assign spec_parts = spec_text | split: '|' -%}
+                  {%- if spec_parts.size > 1 -%}
+                    <div class="product-features__spec">
+                      <dt class="product-features__spec-label">{{ spec_parts[0] | strip }}</dt>
+                      <dd class="product-features__spec-value">{{ spec_parts[1] | strip }}</dd>
+                    </div>
+                  {%- else -%}
+                    <div class="product-features__spec product-features__spec--single">
+                      <dd class="product-features__spec-value">{{ spec_text }}</dd>
+                    </div>
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </dl>
+          {%- endif -%}
+
+          {%- if block.settings.after_specs_text != blank -%}
+            <div class="product-features__text product-features__text--after-specs">{{ block.settings.after_specs_text }}</div>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product Features",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "container",
+      "label": "Page width",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Boxed" },
+        { "value": "container-fluid", "label": "Full width" },
+        { "value": "container-fluid px-0", "label": "Full width no spacing" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Product Features"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p></p>"
+    },
+    {
+      "type": "select",
+      "id": "subheading_alignment",
+      "label": "Subheading alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#555555"
+    },
+    {
+      "type": "range",
+      "id": "subheading_width",
+      "min": 320,
+      "max": 960,
+      "step": 10,
+      "unit": "px",
+      "label": "Subheading width",
+      "default": 720
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "default": "h2",
+      "options": [
+        { "value": "hxl2", "label": "Heading XL2" },
+        { "value": "hxl", "label": "Heading XL" },
+        { "value": "h0", "label": "Heading 0 (Display)" },
+        { "value": "h1", "label": "Heading 1" },
+        { "value": "h2", "label": "Heading 2" },
+        { "value": "h3", "label": "Heading 3" },
+        { "value": "h4", "label": "Heading 4" },
+        { "value": "h5", "label": "Heading 5" },
+        { "value": "h6", "label": "Heading 6" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns desktop",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "image_ratio",
+      "min": 0,
+      "max": 1.8,
+      "step": 0.1,
+      "label": "Image ratio",
+      "info": "Set to 0 to show the full image width without cropping.",
+      "default": 1.3
+    },
+    {
+      "type": "range",
+      "id": "image_height_desktop",
+      "min": 112,
+      "max": 612,
+      "step": 5,
+      "unit": "px",
+      "label": "Image height desktop",
+      "default": 412
+    },
+    {
+      "type": "range",
+      "id": "image_height_mobile",
+      "min": 120,
+      "max": 500,
+      "step": 5,
+      "unit": "px",
+      "label": "Image height mobile",
+      "default": 260
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap desktop",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 10,
+      "max": 70,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap mobile",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "image_spacing_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Image spacing desktop",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "image_spacing_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Image spacing mobile",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading spacing desktop",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading spacing mobile",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "subheading_top_spacing_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading top spacing desktop",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "subheading_top_spacing_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading top spacing mobile",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "subheading_spacing_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading bottom spacing desktop",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "subheading_spacing_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading bottom spacing mobile",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Title"
+    },
+    {
+      "type": "select",
+      "id": "title_font_family",
+      "label": "Title font family",
+      "default": "heading",
+      "options": [
+        { "value": "heading", "label": "Heading" },
+        { "value": "body", "label": "Body" },
+        { "value": "accent", "label": "Accent" },
+        { "value": "display", "label": "Display" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#c42328"
+    },
+    {
+      "type": "select",
+      "id": "title_font_style",
+      "label": "Title font style",
+      "default": "normal",
+      "options": [
+        { "value": "normal", "label": "Normal" },
+        { "value": "italic", "label": "Italic" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "title_font_weight",
+      "label": "Title font weight",
+      "default": "default",
+      "options": [
+        { "value": "default", "label": "Default" },
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra bold" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "title_text_transform",
+      "label": "Title text transform",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_letter_spacing",
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "unit": "px",
+      "label": "Title letter spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "min": 1,
+      "max": 3.6,
+      "step": 0.1,
+      "unit": "rem",
+      "label": "Title size desktop",
+      "default": 1.8
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "unit": "rem",
+      "label": "Title size mobile",
+      "default": 1.7
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_family",
+      "label": "Subtitle font family",
+      "default": "body",
+      "options": [
+        { "value": "heading", "label": "Heading" },
+        { "value": "body", "label": "Body" },
+        { "value": "accent", "label": "Accent" },
+        { "value": "display", "label": "Display" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#222222"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_style",
+      "label": "Subtitle font style",
+      "default": "normal",
+      "options": [
+        { "value": "normal", "label": "Normal" },
+        { "value": "italic", "label": "Italic" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_weight",
+      "label": "Subtitle font weight",
+      "default": "default",
+      "options": [
+        { "value": "default", "label": "Default" },
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra bold" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "subtitle_text_transform",
+      "label": "Subtitle text transform",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "subtitle_letter_spacing",
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "unit": "px",
+      "label": "Subtitle letter spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size_desktop",
+      "min": 1,
+      "max": 2.4,
+      "step": 0.1,
+      "unit": "rem",
+      "label": "Subtitle size desktop",
+      "default": 1.4
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size_mobile",
+      "min": 1,
+      "max": 2.2,
+      "step": 0.1,
+      "unit": "rem",
+      "label": "Subtitle size mobile",
+      "default": 1.4
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body color",
+      "default": "#555555"
+    },
+    {
+      "type": "select",
+      "id": "text_font_family",
+      "label": "Text font family",
+      "default": "body",
+      "options": [
+        { "value": "heading", "label": "Heading" },
+        { "value": "body", "label": "Body" },
+        { "value": "accent", "label": "Accent" },
+        { "value": "display", "label": "Display" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_font_style",
+      "label": "Text font style",
+      "default": "normal",
+      "options": [
+        { "value": "normal", "label": "Normal" },
+        { "value": "italic", "label": "Italic" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_text_transform",
+      "label": "Text transform",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "text_letter_spacing",
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "unit": "px",
+      "label": "Text letter spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_line_height",
+      "min": 1,
+      "max": 2.2,
+      "step": 0.1,
+      "label": "Text line height",
+      "default": 1.5
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Spec label color",
+      "default": "#666666"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dividers",
+      "label": "Show dividers",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color",
+      "default": "#ded8d0"
+    },
+    {
+      "type": "range",
+      "id": "body_size_desktop",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "unit": "rem",
+      "label": "Body size desktop",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "body_size_mobile",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "unit": "rem",
+      "label": "Body size mobile",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "spec_padding_desktop",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Spec row padding desktop",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "spec_padding_mobile",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Spec row padding mobile",
+      "default": 7
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding top desktop",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding bottom desktop",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding top mobile",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding bottom mobile",
+      "default": 45
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "richtext",
+          "id": "title",
+          "label": "Title",
+          "default": "<p>Elegant Colours & Premium Build</p>"
+        },
+        {
+          "type": "select",
+          "id": "title_alignment",
+          "label": "Title alignment",
+          "default": "left",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Elegant Finishes For Every Interior"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Crafted entirely from steel and paired with a luxurious leather jewellery drawer for sophisticated storage.</p>"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "default": "left",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ]
+        },
+        {
+          "type": "textarea",
+          "id": "specs",
+          "label": "Specs",
+          "info": "One item per line. Use Label|Value for two columns, or plain text for one column.",
+          "default": "Available|Mahogany Leather, Pearl White, Prestige Grey\nHeight|420mm\nWidth|400mm\nDepth|350mm"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_spec_dividers",
+          "label": "Show specs dividers",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "spec_divider_color",
+          "label": "Specs divider color",
+          "default": "#ded8d0"
+        },
+        {
+          "type": "richtext",
+          "id": "after_specs_text",
+          "label": "Text below specs",
+          "default": "<p></p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Features",
+      "category": "Product",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "title": "<p>Elegant Colours & Premium Build</p>",
+            "subtitle": "Elegant Finishes For Every Interior",
+            "text": "<p>Crafted entirely from steel and paired with a luxurious leather jewellery drawer for sophisticated storage.</p><p>The elegant exterior allows the Lusano Safe to blend naturally into luxury interiors while maintaining a strong and secure structure underneath.</p>",
+            "specs": "Available|Mahogany Leather, Pearl White, Prestige Grey\nHeight|420mm\nWidth|400mm\nDepth|350mm"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "<p>Advanced Watch Winding Technology</p>",
+            "subtitle": "Luxury Watch Winding Technology",
+            "text": "<p>Engineered to keep automatic watches running smoothly with quiet and stable performance.</p>",
+            "specs": "Quiet and stable Mabuchi motors\nIndependent LCD controls for each watch winder\n6mm tempered glass display\nIntegrated LED lighting for an elegant showcase",
+            "after_specs_text": "<p>Designed for collectors who value both performance and presentation. The silent motor technology ensures smooth rotation without disturbing your environment, making it suitable for bedrooms, offices, and private collections.</p>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "<p>Smart Security Protection</p>",
+            "subtitle": "Enhanced Protection For Valuables",
+            "text": "<p>Built with intelligent security functions to safeguard your watches and jewellery.</p>",
+            "specs": "Anti-theft vibration alarm system\nAnti-pry protection\nWiFi-enabled real-time monitoring\nRechargeable lithium battery\nConvenient Type-C charging support",
+            "after_specs_text": "<p>Reliable protection with modern smart connectivity. The built-in alarm system provides an additional layer of security against forced access attempts while allowing users to monitor the safe remotely.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

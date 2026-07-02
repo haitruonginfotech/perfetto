@@ -1,0 +1,274 @@
+{% doc %}
+  @prompt
+    A section containing:
+    H2 Title
+    Image
+    Section Layout:
+    Layout options:
+    Boxed
+    Full Width
+    Title Settings:
+    H2 tag only
+    Alignment options:
+    Left
+    Center
+    Right
+    Do not add typography size controls for the title
+    Image Settings:
+    Alignment options:
+    Left
+    Center
+    Right
+    Allow custom image width adjustment with a slider/control
+    Controls should be available inside Elementor Editor.
+    Clean responsive structure for Desktop, Tablet, and Mobile.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-title-image-block-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+  }
+
+  .ai-title-image-container-{{ ai_gen_id }} {
+    width: 100%;
+    {% if block.settings.section_layout == 'boxed' %}
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 60px;
+    {% endif %}
+  }
+
+  .ai-title-image-content-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .ai-title-wrapper-{{ ai_gen_id }} {
+    width: 100%;
+    text-align: {{ block.settings.title_alignment }};
+  }
+
+  .ai-title-{{ ai_gen_id }} {
+    margin: 0;
+  }
+
+  .ai-image-wrapper-{{ ai_gen_id }} {
+    width: 100%;
+    display: flex;
+    {% if block.settings.image_alignment == 'left' %}
+      justify-content: flex-start;
+    {% elsif block.settings.image_alignment == 'center' %}
+      justify-content: center;
+    {% elsif block.settings.image_alignment == 'right' %}
+      justify-content: flex-end;
+    {% endif %}
+  }
+
+  .ai-image-container-{{ ai_gen_id }} {
+    width: {{ block.settings.image_width_desktop }}%;
+    max-width: 100%;
+  }
+
+  .ai-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .ai-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+
+  .ai-image-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 400px;
+    max-height: 400px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-title-image-container-{{ ai_gen_id }} {
+      {% if block.settings.section_layout == 'boxed' %}
+        padding: 0 40px;
+      {% endif %}
+    }
+
+    .ai-image-container-{{ ai_gen_id }} {
+      width: {{ block.settings.image_width_tablet }}%;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-title-image-container-{{ ai_gen_id }} {
+      {% if block.settings.section_layout == 'boxed' %}
+        padding: 0 20px;
+      {% endif %}
+    }
+
+    .ai-image-container-{{ ai_gen_id }} {
+      width: {{ block.settings.image_width_mobile }}%;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-title-image-block-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-title-image-container-{{ ai_gen_id }}">
+    <div class="ai-title-image-content-{{ ai_gen_id }}">
+      {% if block.settings.title != blank %}
+        <div class="ai-title-wrapper-{{ ai_gen_id }}">
+          <h2 class="ai-title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+        </div>
+      {% endif %}
+
+      <div class="ai-image-wrapper-{{ ai_gen_id }}">
+        <div class="ai-image-container-{{ ai_gen_id }}">
+          {% if block.settings.image %}
+            <img
+              src="{{ block.settings.image | image_url: width: 2000 }}"
+              alt="{{ block.settings.image.alt | escape }}"
+              loading="lazy"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+              class="ai-image-{{ ai_gen_id }}"
+            >
+          {% else %}
+            <div class="ai-image-placeholder-{{ ai_gen_id }}">
+              {{ 'image' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Title and image",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_layout",
+      "label": "Section layout",
+      "options": [
+        {
+          "value": "boxed",
+          "label": "Boxed"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "boxed"
+    },
+    {
+      "type": "header",
+      "content": "Title"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "Your title here"
+    },
+    {
+      "type": "select",
+      "id": "title_alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "select",
+      "id": "image_alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "image_width_desktop",
+      "label": "Width on desktop",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "image_width_tablet",
+      "label": "Width on tablet",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "image_width_mobile",
+      "label": "Width on mobile",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Title and image"
+    }
+  ]
+}
+{% endschema %}
