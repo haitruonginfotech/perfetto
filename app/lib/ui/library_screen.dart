@@ -1,5 +1,5 @@
 // Màn hình thư viện (giao diện neon): logo + hành động ở trên cùng, ngay dưới là các hàng bộ lọc
-// (lọc nhanh / máy / thể loại) cuộn ngang, rồi hàng "Chơi tiếp" và lưới game.
+// (lọc nhanh / máy / thể loại) cuộn ngang, rồi các hàng poster kiểu Netflix (hoặc lưới khi đang lọc).
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -116,7 +116,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   // ---------------- đầu trang: logo, hành động, bộ lọc ----------------
   /// Nút dạng viên thuốc, chọn được bằng remote/tay cầm. Đang chọn = tô đặc màu neon + vầng sáng.
   Widget _chip(String label, VoidCallback onTap,
-      {int? count, bool selected = false, IconData? icon, Color color = neonCyan, bool autofocus = false}) {
+      {int? count, bool selected = false, IconData? icon, Color color = brand, bool autofocus = false}) {
     return Padding(
       padding: const EdgeInsets.only(right: 9),
       child: TvFocus(
@@ -178,29 +178,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Widget _header() {
     final f = app.filter;
-    const glowText = [Shadow(color: neonCyan, blurRadius: 18), Shadow(color: neonCyan, blurRadius: 36)];
     return Padding(
       padding: const EdgeInsets.fromLTRB(28, 14, 20, 0),
       child: Row(children: [
-        // Logo: biểu tượng tay cầm trong khung neon + chữ phong cách đua xe
+        // Logo: hải cẩu cầm tay cầm + chữ RETROKIT (kiểu chữ đua xe, không nghiêng)
         Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: neonCyan, width: 2),
-            gradient: LinearGradient(colors: [neonCyan.withValues(alpha: 0.28), neonPink.withValues(alpha: 0.22)]),
-            boxShadow: neonGlow(neonCyan, blur: 16, alpha: 0.6),
-          ),
-          child: const Icon(Icons.sports_esports_rounded, size: 30, color: Colors.white, shadows: [Shadow(color: neonCyan, blurRadius: 12)]),
+          width: 64,
+          height: 56,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(16)),
+          child: Image.asset('assets/brand/seal.png', fit: BoxFit.contain, filterQuality: FilterQuality.medium),
         ),
-        const SizedBox(width: 12),
-        Transform(
-          transform: Matrix4.skewX(-0.2), // nghiêng như chữ đua xe
-          child: const Text.rich(TextSpan(children: [
-            TextSpan(text: 'RETRO', style: TextStyle(fontFamily: 'RacingSansOne', fontSize: 34, letterSpacing: 2.5, color: Colors.white)),
-            TextSpan(text: 'KIT', style: TextStyle(fontFamily: 'RacingSansOne', fontSize: 34, letterSpacing: 2.5, color: neonCyan, shadows: glowText)),
-          ])),
-        ),
+        const SizedBox(width: 14),
+        const Text.rich(TextSpan(children: [
+          TextSpan(text: 'RETRO', style: TextStyle(fontFamily: 'RussoOne', fontSize: 32, letterSpacing: 3, color: Colors.white)),
+          TextSpan(text: 'KIT', style: TextStyle(fontFamily: 'RussoOne', fontSize: 32, letterSpacing: 3, color: brand)),
+        ])),
         const SizedBox(width: 22),
         Expanded(
           child: Text(
@@ -224,7 +217,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return FocusTraversalGroup(
       child: Column(children: [
         _filterRow('LỌC', [
-          _chip('Tất cả', _clearFilters, count: fc.total, selected: f.isDefault, icon: Icons.apps_rounded),
+          _chip('Tất cả', _clearFilters, count: fc.total, selected: f.isDefault, icon: Icons.apps_rounded, autofocus: f.isDefault),
           _chip('Đã chơi', () => app.setFilter((x) {
                 x.played = !x.played;
                 if (x.played) x.sort = 'recent';
@@ -274,44 +267,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ]));
     }
     final games = app.games;
-    final showContinue = app.filter.isDefault && app.continueList.isNotEmpty;
+    final browse = app.filter.isDefault; // chưa lọc → kiểu Netflix: nhiều hàng theo chủ đề
+    final rows = browse ? _buildRows(games) : const <_RowData>[];
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: _header()),
         SliverToBoxAdapter(child: _filters()),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 6, 28, 6),
-            child: Row(children: [
-              Expanded(child: Text(_viewTitle(), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis)),
-              Text('${games.length} game', style: const TextStyle(color: neonCyan, fontSize: 12, fontWeight: FontWeight.w700)),
-            ]),
-          ),
-        ),
-        if (showContinue) ...[
-          const SliverToBoxAdapter(
-            child: Padding(padding: EdgeInsets.fromLTRB(28, 4, 28, 6), child: Text('CHƠI TIẾP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.5, color: neonPink))),
-          ),
+        if (!browse)
           SliverToBoxAdapter(
-            child: SizedBox(
-              height: 196,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-                itemCount: app.continueList.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (ctx, i) {
-                  final g = app.continueList[i];
-                  return SizedBox(
-                    width: 160,
-                    child: GameCard(game: g, system: app.system(g.system), autofocus: i == 0, onTap: () => _open(g), onMenu: () => app.toggleFavorite(g)),
-                  );
-                },
-              ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(28, 6, 28, 6),
+              child: Row(children: [
+                Expanded(child: Text(_viewTitle(), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis)),
+                Text('${games.length} game', style: const TextStyle(color: brand, fontSize: 12, fontWeight: FontWeight.w700)),
+              ]),
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 6)),
-        ],
         if (games.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
@@ -327,19 +298,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
           )
+        else if (browse)
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (ctx, i) => _row(rows[i], first: i == 0),
+              childCount: rows.length,
+            ),
+          )
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(28, 8, 28, 30),
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 160, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.92),
+                maxCrossAxisExtent: 160, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 2 / 3),
               delegate: SliverChildBuilderDelegate(
                 (ctx, i) {
                   final g = games[i];
-                  return GameCard(
+                  return PosterCard(
                     game: g,
                     system: app.system(g.system),
-                    autofocus: !showContinue && i == 0,
+                    autofocus: i == 0,
                     focusNode: i == 0 ? _gridFirst : null,
                     onTap: () => _open(g),
                     onMenu: () => app.toggleFavorite(g),
@@ -349,7 +327,73 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
           ),
+        const SliverToBoxAdapter(child: SizedBox(height: 30)),
       ],
     );
   }
+
+  /// Các hàng của màn hình chính: Chơi tiếp, Yêu thích, rồi theo máy và theo thể loại.
+  List<_RowData> _buildRows(List<Game> games) {
+    // game có poster thật lên trước để hàng đẹp hơn (giữ nguyên thứ tự sắp xếp trong từng nhóm)
+    List<Game> pick(Iterable<Game> it) {
+      final l = it.toList();
+      final withArt = l.where((g) => g.poster != null).toList();
+      final without = l.where((g) => g.poster == null).toList();
+      return [...withArt, ...without].take(40).toList();
+    }
+
+    final rows = <_RowData>[];
+    if (app.continueList.isNotEmpty) rows.add(_RowData('Chơi tiếp', app.continueList));
+    final fav = games.where((g) => g.favorite).toList();
+    if (fav.isNotEmpty) rows.add(_RowData('Yêu thích của bạn', pick(fav)));
+    final two = games.where((g) => (g.players ?? 0) >= 2).toList();
+    if (two.isNotEmpty) rows.add(_RowData('Chơi cùng bạn bè (2 người +)', pick(two)));
+    for (final s in app.facets.systems) {
+      final l = games.where((g) => g.system == s.key).toList();
+      if (l.isNotEmpty) rows.add(_RowData(app.system(s.key)?.name ?? 'Chưa rõ máy', pick(l)));
+    }
+    for (final g in app.facets.genres) {
+      final l = games.where((x) => x.genreKey == g.key || x.genre == g.key).toList();
+      if (l.length >= 3) rows.add(_RowData(genreLabel(g.key), pick(l)));
+    }
+    return rows;
+  }
+
+  Widget _row(_RowData r, {bool first = false}) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(28, 14, 28, 0),
+        child: Text(r.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
+      ),
+      SizedBox(
+        height: 262,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+          itemCount: r.games.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (ctx, i) {
+            final g = r.games[i];
+            return SizedBox(
+              width: 150,
+              child: PosterCard(
+                game: g,
+                system: app.system(g.system),
+                autofocus: false,
+                onTap: () => _open(g),
+                onMenu: () => app.toggleFavorite(g),
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
+}
+
+class _RowData {
+  final String title;
+  final List<Game> games;
+  _RowData(this.title, this.games);
 }

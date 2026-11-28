@@ -16,7 +16,7 @@ class TvFocus extends StatefulWidget {
   final Color glow; // màu vầng sáng neon khi được chọn
 
   const TvFocus({super.key, required this.builder, this.onTap, this.onMenu, this.autofocus = false, this.focusNode,
-      this.scale = 1.06, this.radius = const BorderRadius.all(Radius.circular(10)), this.onFocus, this.glow = neonCyan});
+      this.scale = 1.06, this.radius = const BorderRadius.all(Radius.circular(10)), this.onFocus, this.glow = brand});
 
   @override
   State<TvFocus> createState() => _TvFocusState();

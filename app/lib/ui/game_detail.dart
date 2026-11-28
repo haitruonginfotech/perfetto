@@ -1,4 +1,5 @@
 // Hộp chi tiết game: ảnh bìa, thông tin, nút Chơi tiếp / Chơi từ đầu / Yêu thích / Chọn máy.
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_state.dart';
@@ -30,6 +31,7 @@ class _GameDetailState extends State<_GameDetail> {
   late Game g = widget.game;
 
   void _play(bool resume) => Navigator.of(context).pop(resume);
+  void _close() => Navigator.of(context).pop();
 
   Future<void> _pickSystem() async {
     final s = await showDialog<String>(
@@ -60,12 +62,30 @@ class _GameDetailState extends State<_GameDetail> {
               Expanded(child: Text(v, style: const TextStyle(fontSize: 12))),
             ]),
           );
+    return Shortcuts(
+      // nút B của tay cầm (và Esc) = đóng hộp, quay lại danh sách
+      shortcuts: const {
+        SingleActivator(LogicalKeyboardKey.gameButtonB): DismissIntent(),
+        SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+      },
+      child: Actions(
+        actions: {DismissIntent: CallbackAction<DismissIntent>(onInvoke: (_) {
+          _close();
+          return null;
+        })},
+        child: _dialog(sys, row),
+      ),
+    );
+  }
+
+  Widget _dialog(SystemInfo? sys, Widget Function(String, String?) row) {
     return Dialog(
       backgroundColor: panel,
       insetPadding: const EdgeInsets.symmetric(horizontal: 60, vertical: 40),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
-        child: Padding(
+        child: Stack(children: [
+        Padding(
           padding: const EdgeInsets.all(20),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
@@ -78,7 +98,7 @@ class _GameDetailState extends State<_GameDetail> {
             const SizedBox(width: 22),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(g.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                Padding(padding: const EdgeInsets.only(right: 40), child: Text(g.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
                 if (g.variant != null) Text(g.variant!, style: const TextStyle(color: textDim, fontSize: 12)),
                 const SizedBox(height: 12),
                 row('Máy', sys?.name ?? 'Chưa rõ'),
@@ -118,6 +138,22 @@ class _GameDetailState extends State<_GameDetail> {
             ),
           ]),
         ),
+        // nút X đóng hộp
+        Positioned(
+          right: 6,
+          top: 6,
+          child: IconButton(
+            tooltip: 'Đóng',
+            onPressed: _close,
+            icon: const Icon(Icons.close_rounded),
+            style: ButtonStyle(
+              foregroundColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.focused) ? brand : Colors.white),
+              side: WidgetStateProperty.resolveWith((st) =>
+                  BorderSide(color: st.contains(WidgetState.focused) ? brand : Colors.white54, width: st.contains(WidgetState.focused) ? 2.5 : 1.2)),
+            ),
+          ),
+        ),
+        ]),
       ),
     );
   }
