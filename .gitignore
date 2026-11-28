@@ -1,0 +1,57 @@
+# ───────── Build output ─────────
+/core/target/
+/app/build/
+/app/.dart_tool/
+/app/.flutter-plugins
+/app/.flutter-plugins-dependencies
+/app/.packages
+/app/.pub-cache/
+/app/.pub/
+# thư viện Rust đã build (build script tự sinh lại)
+/app/android/app/src/main/jniLibs/
+# APK/AAB phát hành
+/dist/
+*.apk
+*.aab
+*.ipa
+
+# ───────── Secrets: NEVER commit ─────────
+.env
+.env.*
+!.env.example
+/app/assets/sources.json
+/app/android/key.properties
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# ───────── ROMs (copyright + size): keep only .keep ─────────
+/app/assets/roms/*
+!/app/assets/roms/.keep
+
+# ───────── Android / iOS local ─────────
+local.properties
+/app/android/.gradle/
+/app/android/.kotlin/
+/app/android/captures/
+/app/ios/Pods/
+/app/ios/.symlinks/
+/app/ios/Flutter/ephemeral/
+/app/ios/Flutter/Generated.xcconfig
+/app/ios/Flutter/flutter_export_environment.sh
+xcuserdata/
+
+# ───────── Editors / OS ─────────
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ───────── Temporary ─────────
+/.scratch/
+*.log
+*.tmp
