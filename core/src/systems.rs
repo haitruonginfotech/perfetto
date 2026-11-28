@@ -58,6 +58,22 @@ pub fn base_of(name: &str) -> &str {
     }
 }
 
+/// Bản MIX (ROM arcade đã chỉnh sửa): tên file `MIX-<tênbộrom>[-mô-tả].zip`, ví dụ `MIX-dino-Infinite-Weapons.zip`.
+/// Trả về (tên bộ ROM gốc, mô tả). Lõi cần ROM đúng tên bộ gốc nên app tự chép sang thư mục "patched" khi chơi.
+pub fn mix_parse(name: &str) -> Option<(String, String)> {
+    let stem = base_of(name);
+    let low = stem.to_ascii_lowercase();
+    let rest = low.strip_prefix("mix")?;
+    let sep = rest.chars().next()?;
+    if !matches!(sep, '-' | '_' | ' ') { return None; }
+    let rest_orig = &stem[3 + 1..];
+    let mut it = rest_orig.splitn(2, |c| matches!(c, '-' | '_' | ' '));
+    let rom = it.next()?.to_ascii_lowercase();
+    if rom.is_empty() || !rom.chars().all(|c| c.is_ascii_alphanumeric()) { return None; }
+    let desc = it.next().unwrap_or("").replace(['-', '_'], " ").trim().to_string();
+    Some((rom, desc))
+}
+
 /// Đuôi mơ hồ: cần xem thư mục / nội dung.
 pub fn is_ambiguous(ext: &str) -> bool {
     matches!(ext, "bin" | "rom" | "zip" | "7z")
@@ -87,6 +103,14 @@ pub fn is_candidate(name: &str) -> bool {
 
 #[cfg(test)]
 mod doc_tests {
+    #[test]
+    fn mix_name() {
+        assert_eq!(super::mix_parse("MIX-dino-Infinite-Weapons.zip"), Some(("dino".into(), "Infinite Weapons".into())));
+        assert_eq!(super::mix_parse("mix_dino.zip"), Some(("dino".into(), String::new())));
+        assert_eq!(super::mix_parse("Mixed Up.zip"), None);
+        assert_eq!(super::mix_parse("dino.zip"), None);
+    }
+
     use super::*;
     #[test]
     fn docs_are_not_roms() {

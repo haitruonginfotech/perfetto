@@ -200,8 +200,14 @@ impl Library {
                     }
                 }
             }
-            let title = meta.title.clone().unwrap_or_else(|| systems::clean_title(&it.name));
-            let variant = meta.variant.clone().or_else(|| tags_of(systems::base_of(&it.name)));
+            let mut title = meta.title.clone().unwrap_or_else(|| systems::clean_title(&it.name));
+            let mut variant = meta.variant.clone().or_else(|| tags_of(systems::base_of(&it.name)));
+            if id.system.map(|s| s.id) == Some("arcade") {
+                if let Some((_, desc)) = systems::mix_parse(&it.name) {
+                    title = if desc.is_empty() { format!("MIX {title}") } else { format!("MIX {title} – {desc}") };
+                    variant = Some("MIX".into());
+                }
+            }
             let db = self.db.lock().unwrap();
             let r = db.execute(
                 "INSERT INTO games (path, source, file_name, size, mtime, crc, system, title, genre, genre_key, players, year, developer,
@@ -266,6 +272,9 @@ impl Library {
             return Ident { system: Some(s), crc, rom_name: None, file_name: None };
         }
         if ext == "zip" {
+            if let Some((rom, _)) = systems::mix_parse(&it.name) {
+                return Ident { system: systems::get("arcade"), crc: None, rom_name: Some(rom), file_name: None };
+            }
             // Bộ ROM arcade trong thư mục arcade: nhận ngay theo tên, khỏi đọc file.
             if dir_hint.map(|s| s.id) == Some("arcade") && self.arcade_known(&base) {
                 return Ident { system: systems::get("arcade"), crc: None, rom_name: Some(base), file_name: None };

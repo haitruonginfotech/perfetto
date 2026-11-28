@@ -1,3 +1,11 @@
+## 0.4.0 — Giao diện Netflix, logo hải cẩu, bản MIX
+
+- Màn hình chính kiểu Netflix: các hàng poster dọc cuộn ngang (Chơi tiếp, Yêu thích, 2 người +, theo máy, theo thể loại); khi lọc/tìm kiếm chuyển sang lưới poster.
+- Logo mới: hải cẩu cầm tay cầm + chữ RETROKIT (font Russo One). Màu chủ đạo `#d4fd52`, nền `#14191A`.
+- Hộp chi tiết game: có nút X, nút B của tay cầm / Esc để đóng; nút viền trắng, khi focus đổi sang màu chủ đạo.
+- **Bản MIX** (ROM arcade đã chỉnh sửa): đặt tên file `MIX-<tênbộrom>[-mô-tả].zip`, ví dụ `MIX-dino-Infinite-Weapons.zip`. App tự nhận là "MIX …", tự chép vào `system/fbneo/patched/<tênbộrom>.zip` và bật "Allow patched romsets" khi chơi.
+- Kèm sẵn `MIX-dino-Infinite-Weapons.zip` (Cadillacs & Dinosaurs – súng vô hạn ngẫu nhiên) trong `app/assets/roms/arcade/`.
+
 ## 0.2.0 — Giao diện neon
 
 - Giao diện làm lại: **bộ lọc nằm trên cùng** (lọc nhanh / Máy / Thể loại, cuộn ngang) thay cho thanh bên trái.

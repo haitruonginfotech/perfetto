@@ -182,6 +182,18 @@ impl Engine {
             std::fs::copy(&rom, &fixed)?;
             rom = fixed;
         }
+        let mut overrides = core_overrides(sys.core);
+        if sys.id == "arcade" && systems::mix_parse(&g.file_name).is_some() {
+            // Bản MIX: FBNeo chỉ nhận ROM đã sửa khi nó nằm ở <system>/fbneo/patched/<tênbộrom>.zip và bật "Allow patched romsets".
+            if let Some(rn) = g.rom_name.as_deref() {
+                let dst = data.join("system").join("fbneo").join("patched").join(format!("{rn}.zip"));
+                std::fs::create_dir_all(dst.parent().unwrap())?;
+                let same = std::fs::metadata(&dst).map(|m| m.len() == std::fs::metadata(&rom).map(|r| r.len()).unwrap_or(0)).unwrap_or(false);
+                if !same { std::fs::copy(&rom, &dst)?; }
+                rom = dst;
+                overrides.insert("fbneo-allow-patched-romsets".into(), "enabled".into());
+            }
+        }
         let gdir = library::game_dir(&data, g);
         let poster = gdir.join("poster.png");
         let resume_path = gdir.join("resume.state");
@@ -200,7 +212,7 @@ impl Engine {
             save_dir: gdir.clone(),
             sram_path: gdir.join("save.srm"),
             resume_state: if resume && resume_path.exists() { Some(resume_path) } else { None },
-            var_overrides: core_overrides(sys.core),
+            var_overrides: overrides,
             video: Some(video),
             audio: Some(self.audio.clone()),
             input: self.input.clone(),
