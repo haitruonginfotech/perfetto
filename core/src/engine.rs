@@ -43,10 +43,16 @@ pub struct ScanStatus {
     pub generation: u64,
 }
 
+/// Phiên đang chuẩn bị/chạy. `None` trong mutex + cờ `cancelled` = đã bị huỷ trước khi kịp chạy.
+struct Slot {
+    session: Option<Session>,
+    cancelled: bool,
+}
+
 struct Active {
     game_id: i64,
     status: Arc<Mutex<PlayStatus>>,
-    session: Arc<Mutex<Option<Session>>>,
+    session: Arc<Mutex<Slot>>,
     _audio: Option<audio::device::Device>,
 }
 
@@ -55,6 +61,8 @@ pub struct Engine {
     pub lib: Library,
     scan: Arc<Mutex<ScanStatus>>,
     active: Mutex<Option<Active>>,
+    /// Chỉ một luồng chuẩn bị (tải core/ROM) tại một thời điểm.
+    prep: Mutex<()>,
     pub input: Arc<InputState>,
     audio: Arc<AudioOut>,
 }
@@ -77,6 +85,7 @@ pub fn init(cfg: Config) -> Result<&'static Engine> {
         lib,
         scan: Arc::new(Mutex::new(ScanStatus::default())),
         active: Mutex::new(None),
+        prep: Mutex::new(()),
         input: Arc::new(InputState::new()),
         audio: Arc::new(AudioOut::new()),
     };
@@ -119,13 +128,15 @@ impl Engine {
         let game = self.lib.get(id)?;
         let sys = game.system.as_deref().and_then(systems::get).ok_or_else(|| anyhow!("Chưa rõ game này của máy nào"))?;
         let status = Arc::new(Mutex::new(PlayStatus { state: "loading".into(), message: "Đang chuẩn bị…".into(), ..Default::default() }));
-        let session: Arc<Mutex<Option<Session>>> = Arc::new(Mutex::new(None));
+        let session = Arc::new(Mutex::new(Slot { session: None, cancelled: false }));
         self.input.reset_devices();
         let audio_dev = audio::device::start(self.audio.clone()).map_err(|e| log::warn!("không mở được âm thanh: {e:#}")).ok();
         self.audio.set_paused(false);
         *self.active.lock().unwrap() = Some(Active { game_id: id, status: status.clone(), session: session.clone(), _audio: audio_dev });
 
         std::thread::spawn(move || {
+            let _prep = self.prep.lock().unwrap_or_else(|e| e.into_inner());
+            if session.lock().unwrap().cancelled { return; }
             let r = self.prepare_and_run(&game, sys, resume, &status, &session);
             if let Err(e) = r {
                 let mut s = status.lock().unwrap();
@@ -137,7 +148,7 @@ impl Engine {
     }
 
     fn prepare_and_run(&'static self, g: &Game, sys: &'static systems::System, resume: bool,
-                       status: &Arc<Mutex<PlayStatus>>, session: &Arc<Mutex<Option<Session>>>) -> Result<()> {
+                       status: &Arc<Mutex<PlayStatus>>, session: &Arc<Mutex<Slot>>) -> Result<()> {
         let set = |m: String| status.lock().unwrap().message = m;
         let (data, cache, bundled, srcs, poster_after) = {
             let c = self.cfg.lock().unwrap();
@@ -204,10 +215,17 @@ impl Engine {
                 }
             }),
         };
+        // Khởi động phiên dưới khoá: nếu người dùng đã thoát trong lúc chuẩn bị thì không chạy nữa.
+        let mut slot = session.lock().unwrap();
+        if slot.cancelled {
+            log::info!("huỷ chạy game {id}: đã thoát trong lúc chuẩn bị");
+            return Ok(());
+        }
         let s = Session::start(params);
         // trạng thái của phiên thay cho trạng thái chuẩn bị
         let st = s.status.clone();
-        *session.lock().unwrap() = Some(s);
+        slot.session = Some(s);
+        drop(slot);
         std::thread::spawn({
             let status = status.clone();
             move || loop {
@@ -229,7 +247,7 @@ impl Engine {
         let a = self.active.lock().unwrap();
         let a = a.as_ref().ok_or_else(|| anyhow!("không có game đang chạy"))?;
         let s = a.session.lock().unwrap();
-        let s = s.as_ref().ok_or_else(|| anyhow!("game chưa chạy xong bước chuẩn bị"))?;
+        let s = s.session.as_ref().ok_or_else(|| anyhow!("game chưa chạy xong bước chuẩn bị"))?;
         f(s, a.game_id)
     }
 
@@ -257,7 +275,11 @@ impl Engine {
     /// Dừng game. save_resume: lưu trạng thái để lần sau "Chơi tiếp".
     pub fn play_stop(&self, save_resume: bool) -> Result<()> {
         let Some(a) = self.active.lock().unwrap().take() else { return Ok(()) };
-        let sess = a.session.lock().unwrap().take();
+        let sess = {
+            let mut slot = a.session.lock().unwrap();
+            slot.cancelled = true;
+            slot.session.take()
+        };
         if let Some(s) = sess {
             let rs = if save_resume { Some(self.data_dir().join("games").join(a.game_id.to_string()).join("resume.state")) } else { None };
             let ok = s.call(|r| Cmd::Stop { resume_state: rs.clone(), done: r }).is_ok();

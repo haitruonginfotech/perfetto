@@ -1,9 +1,26 @@
+## 0.2.0 — Giao diện neon
+
+- Giao diện làm lại: **bộ lọc nằm trên cùng** (lọc nhanh / Máy / Thể loại, cuộn ngang) thay cho thanh bên trái.
+- Bỏ hẳn màu đỏ; dùng bảng màu **neon** (cyan chủ đạo, hồng/tím/xanh lá làm điểm nhấn), mỗi máy một màu neon riêng.
+- Ô đang chọn bằng remote/tay cầm: viền trắng + vầng sáng neon; chip đang bật tô đặc màu neon.
+- Công cụ: `rk scan <thư mục|sources.json>` và `rk play --sources` để kiểm tra nguồn R2 từ dòng lệnh.
+
 # Changelog
 
 Ghi lại các thay đổi đáng chú ý của RetroKit. Theo dạng [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 số phiên bản theo [SemVer](https://semver.org/lang/vi/) (`version` trong `app/pubspec.yaml`).
 
 ## [Chưa phát hành]
+
+## [0.1.1] - 2026-11-28
+
+Thử trên TV box thật (X98Plus, Amlogic S4, Mali-G31, Android 11 32-bit, RAM 2 GB): NES 60 fps,
+Arcade CPS1 (Cadillacs and Dinosaurs) 59 fps, Mega Drive chạy tốt.
+
+### Sửa
+- Crash (SIGSEGV) khi bấm Back lúc game đang tải core/ROM rồi mở lại game: phiên cũ vẫn chạy ngầm sau khi tải
+  xong, đụng với phiên mới dùng chung core. Giờ thoát lúc đang chuẩn bị sẽ huỷ hẳn; các lần chuẩn bị chạy lần lượt.
+- File tài liệu như `README.md` trong thư mục ROM bị nhận nhầm là game Mega Drive (trùng đuôi `.md`).
 
 ## [0.1.0] - 2026-11-28
 
@@ -34,5 +51,6 @@ Bản đầu tiên, viết lại từ RetroC (Tizen + WebView/EmulatorJS) thành
 - Game Neo Geo cần thêm BIOS `neogeo.zip`.
 - Chưa có bản iOS; chỉ hỗ trợ box ARM (arm64-v8a, armeabi-v7a), Android 8.0 trở lên.
 
-[Chưa phát hành]: https://github.com/haitruonginfotech/retrokit/compare/v0.1.0...HEAD
+[Chưa phát hành]: https://github.com/haitruonginfotech/retrokit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/haitruonginfotech/retrokit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/haitruonginfotech/retrokit/releases/tag/v0.1.0

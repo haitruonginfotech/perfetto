@@ -2,6 +2,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'theme.dart';
+
 class TvFocus extends StatefulWidget {
   final Widget Function(BuildContext context, bool focused) builder;
   final VoidCallback? onTap;
@@ -11,9 +13,10 @@ class TvFocus extends StatefulWidget {
   final double scale;
   final BorderRadius radius;
   final ValueChanged<bool>? onFocus;
+  final Color glow; // màu vầng sáng neon khi được chọn
 
   const TvFocus({super.key, required this.builder, this.onTap, this.onMenu, this.autofocus = false, this.focusNode,
-      this.scale = 1.06, this.radius = const BorderRadius.all(Radius.circular(10)), this.onFocus});
+      this.scale = 1.06, this.radius = const BorderRadius.all(Radius.circular(10)), this.onFocus, this.glow = neonCyan});
 
   @override
   State<TvFocus> createState() => _TvFocusState();
@@ -53,7 +56,7 @@ class _TvFocusState extends State<TvFocus> {
             decoration: BoxDecoration(
               borderRadius: widget.radius,
               border: Border.all(color: _focused ? Colors.white : Colors.transparent, width: 2.5),
-              boxShadow: _focused ? const [BoxShadow(color: Colors.black54, blurRadius: 12, spreadRadius: 1)] : null,
+              boxShadow: _focused ? neonGlow(widget.glow, blur: 22, alpha: 0.75, spread: 1) : null,
             ),
             child: widget.builder(context, _focused),
           ),

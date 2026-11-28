@@ -71,9 +71,30 @@ pub fn by_ext(name: &str) -> Option<&'static System> {
     SYSTEMS.iter().find(|s| s.exts.contains(&e.as_str()))
 }
 
+/// Tài liệu hay gặp trong thư mục ROM (README.md trùng đuôi .md của Mega Drive...).
+fn is_doc(name: &str) -> bool {
+    let leaf = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    let stem = base_of(leaf).to_ascii_lowercase();
+    ["readme", "license", "licence", "changelog", "changes", "copying", "notes", "todo", "contributing", "manual"]
+        .iter().any(|d| stem == *d || stem.starts_with(&format!("{d}.")) || stem.starts_with(&format!("{d}_")))
+}
+
 pub fn is_candidate(name: &str) -> bool {
+    if is_doc(name) { return false; }
     let e = ext_of(name);
     by_ext(name).is_some() || is_ambiguous(&e)
+}
+
+#[cfg(test)]
+mod doc_tests {
+    use super::*;
+    #[test]
+    fn docs_are_not_roms() {
+        assert!(!is_candidate("megadrive/README.md"));
+        assert!(!is_candidate("CHANGELOG.md"));
+        assert!(is_candidate("megadrive/Battletoads (World).md"));
+        assert!(is_candidate("Sonic.md"));
+    }
 }
 
 fn norm_dir(d: &str) -> String {

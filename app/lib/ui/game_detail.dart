@@ -109,7 +109,7 @@ class _GameDetailState extends State<_GameDetail> {
                       widget.app.toggleFavorite(g);
                       setState(() => g = widget.app.reload(g.id) ?? g);
                     },
-                    icon: Icon(g.favorite ? Icons.star_rounded : Icons.star_border_rounded, color: g.favorite ? const Color(0xFFFFC107) : null),
+                    icon: Icon(g.favorite ? Icons.star_rounded : Icons.star_border_rounded, color: g.favorite ? neonYellow : null),
                     label: Text(g.favorite ? 'Bỏ yêu thích' : 'Yêu thích'),
                   ),
                   if (g.system != null) TextButton(onPressed: _pickSystem, child: const Text('Đổi máy')),

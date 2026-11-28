@@ -25,16 +25,23 @@ class Poster extends StatelessWidget {
   }
 
   Widget _placeholder() {
-    final c = hexColor(system?.color);
+    final c = systemNeon(game.system, system?.color);
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [c, Color.lerp(c, Colors.black, 0.55)!], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        // nền tối, một vệt neon từ góc trên-trái
+        gradient: RadialGradient(
+          center: Alignment.topLeft,
+          radius: 1.5,
+          colors: [c.withValues(alpha: 0.55), Color.lerp(c, bg, 0.82)!, bg],
+          stops: const [0, 0.55, 1],
+        ),
       ),
       padding: EdgeInsets.all(8 * fontScale),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(system?.short ?? '?', style: TextStyle(fontSize: 11 * fontScale, fontWeight: FontWeight.w800, color: Colors.white70, letterSpacing: 1)),
+          Text(system?.short ?? '?',
+              style: TextStyle(fontSize: 11 * fontScale, fontWeight: FontWeight.w900, color: c, letterSpacing: 1.5, shadows: [Shadow(color: c, blurRadius: 8)])),
           const Spacer(),
           Text(game.title, maxLines: 3, overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 14 * fontScale, fontWeight: FontWeight.w700, height: 1.15, color: Colors.white)),
@@ -65,8 +72,10 @@ class GameCard extends StatelessWidget {
       focusNode: focusNode,
       onTap: onTap,
       onMenu: onMenu,
+      glow: systemNeon(game.system, system?.color),
+      radius: BorderRadius.circular(14),
       builder: (context, focused) => Container(
-        decoration: BoxDecoration(color: focused ? panel2 : panel, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: focused ? panel2 : panel, borderRadius: BorderRadius.circular(12)),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,15 +84,15 @@ class GameCard extends StatelessWidget {
               aspectRatio: 4 / 3,
               child: Stack(fit: StackFit.expand, children: [
                 Poster(game: game, system: system),
-                if (game.favorite) const Positioned(right: 5, top: 4, child: Icon(Icons.star_rounded, color: Color(0xFFFFC107), size: 18)),
+                if (game.favorite) const Positioned(right: 5, top: 4, child: Icon(Icons.star_rounded, color: neonYellow, size: 18, shadows: [Shadow(color: neonYellow, blurRadius: 8)])),
                 if (game.hasResume)
                   Positioned(
                     left: 5,
                     bottom: 5,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                      decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(4)),
-                      child: const Text('Chơi tiếp', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700)),
+                      decoration: BoxDecoration(color: neonCyan, borderRadius: BorderRadius.circular(4), boxShadow: neonGlow(neonCyan, blur: 8)),
+                      child: const Text('Chơi tiếp', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.black)),
                     ),
                   ),
               ]),

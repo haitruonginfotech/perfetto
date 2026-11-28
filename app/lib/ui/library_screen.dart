@@ -1,5 +1,5 @@
-// Màn hình thư viện: thanh lọc bên trái (máy, thể loại, số người chơi, yêu thích, lịch sử, tìm kiếm),
-// lưới game bên phải, hàng "Chơi tiếp" ở đầu.
+// Màn hình thư viện (giao diện neon): logo + hành động ở trên cùng, ngay dưới là các hàng bộ lọc
+// (lọc nhanh / máy / thể loại) cuộn ngang, rồi hàng "Chơi tiếp" và lưới game.
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,13 +89,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (!app.filter.isDefault) {
-          app.setFilter((f) => f
-            ..system = null
-            ..genre = null
-            ..players = null
-            ..favorite = false
-            ..played = false
-            ..search = null);
+          _clearFilters();
           return;
         }
         final exit = await showDialog<bool>(
@@ -114,97 +108,145 @@ class _LibraryScreenState extends State<LibraryScreen> {
         }
       },
       child: Scaffold(
-        body: AnimatedBuilder(
-          animation: app,
-          builder: (context, _) => Row(children: [
-            SizedBox(width: 236, child: _sidebar()),
-            Expanded(child: _main()),
+        body: AnimatedBuilder(animation: app, builder: (context, _) => _main()),
+      ),
+    );
+  }
+
+  // ---------------- đầu trang: logo, hành động, bộ lọc ----------------
+  /// Nút dạng viên thuốc, chọn được bằng remote/tay cầm. Đang chọn = tô đặc màu neon + vầng sáng.
+  Widget _chip(String label, VoidCallback onTap,
+      {int? count, bool selected = false, IconData? icon, Color color = neonCyan, bool autofocus = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 9),
+      child: TvFocus(
+        autofocus: autofocus,
+        scale: 1.06,
+        glow: color,
+        radius: BorderRadius.circular(40),
+        onTap: onTap,
+        builder: (ctx, focused) => AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? color : (focused ? panel2 : panel),
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(color: selected ? color : color.withValues(alpha: 0.38), width: 1.1),
+            boxShadow: selected ? neonGlow(color, blur: 14, alpha: 0.5) : null,
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (icon != null) ...[Icon(icon, size: 16, color: selected ? Colors.black : color), const SizedBox(width: 7)],
+            Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: selected ? Colors.black : Colors.white)),
+            if (count != null) ...[
+              const SizedBox(width: 8),
+              Text('$count', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: selected ? Colors.black54 : textDim)),
+            ],
           ]),
         ),
       ),
     );
   }
 
-  // ---------------- thanh lọc ----------------
-  Widget _sidebar() {
+  /// Một hàng bộ lọc cuộn ngang, có nhãn nhỏ bên trái.
+  Widget _filterRow(String label, List<Widget> chips) {
+    if (chips.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(left: 28),
+      child: Row(children: [
+        SizedBox(
+          width: 70,
+          child: Text(label, style: const TextStyle(fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w800, color: textDim)),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(6, 9, 28, 9), // chừa chỗ cho vầng sáng
+            child: Row(children: chips),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  void _clearFilters() => app.setFilter((x) => x
+    ..system = null
+    ..genre = null
+    ..players = null
+    ..favorite = false
+    ..played = false
+    ..search = null);
+
+  Widget _header() {
+    final f = app.filter;
+    const glowText = [Shadow(color: neonCyan, blurRadius: 18), Shadow(color: neonCyan, blurRadius: 36)];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, 14, 20, 0),
+      child: Row(children: [
+        // Logo: biểu tượng tay cầm trong khung neon + chữ phong cách đua xe
+        Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: neonCyan, width: 2),
+            gradient: LinearGradient(colors: [neonCyan.withValues(alpha: 0.28), neonPink.withValues(alpha: 0.22)]),
+            boxShadow: neonGlow(neonCyan, blur: 16, alpha: 0.6),
+          ),
+          child: const Icon(Icons.sports_esports_rounded, size: 30, color: Colors.white, shadows: [Shadow(color: neonCyan, blurRadius: 12)]),
+        ),
+        const SizedBox(width: 12),
+        Transform(
+          transform: Matrix4.skewX(-0.2), // nghiêng như chữ đua xe
+          child: const Text.rich(TextSpan(children: [
+            TextSpan(text: 'RETRO', style: TextStyle(fontFamily: 'RacingSansOne', fontSize: 34, letterSpacing: 2.5, color: Colors.white)),
+            TextSpan(text: 'KIT', style: TextStyle(fontFamily: 'RacingSansOne', fontSize: 34, letterSpacing: 2.5, color: neonCyan, shadows: glowText)),
+          ])),
+        ),
+        const SizedBox(width: 22),
+        Expanded(
+          child: Text(
+            app.scan.running ? 'Đang quét… ${app.scan.message}' : 'Nguồn: ${app.sourceNames.isEmpty ? 'chưa có' : app.sourceNames.join(' · ')}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, color: textDim),
+          ),
+        ),
+        if (!app.storageAccess) _chip('Cấp quyền đọc USB', app.requestStorage, icon: Icons.usb, color: neonPink, selected: true),
+        _chip(f.search == null ? 'Tìm kiếm' : 'Tìm: “${f.search}”', _search, icon: Icons.search, selected: f.search != null),
+        _chip('Sắp xếp: ${sortLabels[f.sort]}', _sort, icon: Icons.swap_vert_rounded),
+        _chip(app.scan.running ? 'Đang quét…' : 'Quét lại', app.startScan, icon: Icons.refresh_rounded),
+      ]),
+    );
+  }
+
+  Widget _filters() {
     final f = app.filter;
     final fc = app.facets;
-    Widget item(String label, int? count, bool selected, VoidCallback onTap, {IconData? icon, Color? dot}) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1.5),
-          child: TvFocus(
-            scale: 1.0,
-            radius: BorderRadius.circular(8),
-            onTap: onTap,
-            builder: (ctx, focused) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(
-                color: selected ? accent.withValues(alpha: 0.9) : (focused ? panel2 : Colors.transparent),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(children: [
-                if (icon != null) Icon(icon, size: 16, color: selected ? Colors.white : textDim),
-                if (dot != null) Container(width: 9, height: 9, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
-                if (icon != null || dot != null) const SizedBox(width: 9),
-                Expanded(child: Text(label, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
-                if (count != null) Text('$count', style: TextStyle(fontSize: 11, color: selected ? Colors.white70 : textDim)),
-              ]),
-            ),
-          ),
-        );
-    Widget head(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
-          child: Text(t.toUpperCase(), style: const TextStyle(fontSize: 10, letterSpacing: 1.2, color: textDim, fontWeight: FontWeight.w700)),
-        );
-    return Container(
-      color: panel,
-      child: FocusTraversalGroup(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Text.rich(TextSpan(children: [
-                TextSpan(text: 'Retro', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-                TextSpan(text: 'Kit', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: accent)),
-              ])),
-            ),
-            item(f.search == null ? 'Tìm kiếm' : 'Tìm: “${f.search}”', null, f.search != null, _search, icon: Icons.search),
-            item('Tất cả game', fc.total, f.isDefault, () => app.setFilter((x) => x
-              ..system = null
-              ..genre = null
-              ..players = null
-              ..favorite = false
-              ..played = false
-              ..search = null), icon: Icons.apps),
-            item('Đã chơi', fc.played, f.played, () => app.setFilter((x) {
-              x.played = !x.played;
-              if (x.played) x.sort = 'recent';
-            }), icon: Icons.history),
-            item('Yêu thích', fc.favorites, f.favorite, () => app.setFilter((x) => x.favorite = !x.favorite), icon: Icons.star_rounded),
-            head('Số người chơi'),
-            item('1 người', fc.onePlayer, f.players == 1, () => app.setFilter((x) => x.players = x.players == 1 ? null : 1), icon: Icons.person),
-            item('2 người trở lên', fc.twoPlayers, f.players == 2, () => app.setFilter((x) => x.players = x.players == 2 ? null : 2), icon: Icons.people),
-            head('Máy'),
-            for (final s in fc.systems)
-              item(app.system(s.key)?.name ?? 'Chưa rõ máy', s.count, f.system == s.key,
-                  () => app.setFilter((x) => x.system = x.system == s.key ? null : s.key), dot: hexColor(app.system(s.key)?.color)),
-            head('Thể loại'),
-            for (final g in fc.genres)
-              item(genreLabel(g.key), g.count, f.genre == g.key, () => app.setFilter((x) => x.genre = x.genre == g.key ? null : g.key)),
-            head('Thư viện'),
-            item('Sắp xếp: ${sortLabels[f.sort]}', null, false, _sort, icon: Icons.sort),
-            item(app.scan.running ? 'Đang quét…' : 'Quét lại ROM', null, false, app.startScan, icon: Icons.refresh),
-            if (!app.storageAccess) item('Cấp quyền đọc USB', null, true, app.requestStorage, icon: Icons.usb),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 16, 0),
-              child: Text(
-                app.scan.running ? app.scan.message : 'Nguồn: ${app.sourceNames.isEmpty ? 'chưa có' : app.sourceNames.join(', ')}',
-                style: const TextStyle(fontSize: 10, color: textDim),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return FocusTraversalGroup(
+      child: Column(children: [
+        _filterRow('LỌC', [
+          _chip('Tất cả', _clearFilters, count: fc.total, selected: f.isDefault, icon: Icons.apps_rounded),
+          _chip('Đã chơi', () => app.setFilter((x) {
+                x.played = !x.played;
+                if (x.played) x.sort = 'recent';
+              }), count: fc.played, selected: f.played, icon: Icons.history_rounded),
+          _chip('Yêu thích', () => app.setFilter((x) => x.favorite = !x.favorite),
+              count: fc.favorites, selected: f.favorite, icon: Icons.star_rounded, color: neonYellow),
+          _chip('1 người', () => app.setFilter((x) => x.players = x.players == 1 ? null : 1),
+              count: fc.onePlayer, selected: f.players == 1, icon: Icons.person_rounded, color: neonMint),
+          _chip('2 người +', () => app.setFilter((x) => x.players = x.players == 2 ? null : 2),
+              count: fc.twoPlayers, selected: f.players == 2, icon: Icons.people_alt_rounded, color: neonMint),
+        ]),
+        _filterRow('MÁY', [
+          for (final s in fc.systems)
+            _chip(app.system(s.key)?.name ?? 'Chưa rõ máy', () => app.setFilter((x) => x.system = x.system == s.key ? null : s.key),
+                count: s.count, selected: f.system == s.key, color: systemNeon(s.key, app.system(s.key)?.color)),
+        ]),
+        _filterRow('THỂ LOẠI', [
+          for (final g in fc.genres)
+            _chip(genreLabel(g.key), () => app.setFilter((x) => x.genre = x.genre == g.key ? null : g.key),
+                count: g.count, selected: f.genre == g.key, color: neonViolet),
+        ]),
+      ]),
     );
   }
 
@@ -235,25 +277,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final showContinue = app.filter.isDefault && app.continueList.isNotEmpty;
     return CustomScrollView(
       slivers: [
+        SliverToBoxAdapter(child: _header()),
+        SliverToBoxAdapter(child: _filters()),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 8),
+            padding: const EdgeInsets.fromLTRB(28, 6, 28, 6),
             child: Row(children: [
-              Expanded(child: Text(_viewTitle(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
-              Text('${games.length} game · ${sortLabels[app.filter.sort]}', style: const TextStyle(color: textDim, fontSize: 12)),
+              Expanded(child: Text(_viewTitle(), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis)),
+              Text('${games.length} game', style: const TextStyle(color: neonCyan, fontSize: 12, fontWeight: FontWeight.w700)),
             ]),
           ),
         ),
         if (showContinue) ...[
           const SliverToBoxAdapter(
-            child: Padding(padding: EdgeInsets.fromLTRB(22, 4, 22, 6), child: Text('Chơi tiếp', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+            child: Padding(padding: EdgeInsets.fromLTRB(28, 4, 28, 6), child: Text('CHƠI TIẾP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.5, color: neonPink))),
           ),
           SliverToBoxAdapter(
             child: SizedBox(
               height: 196,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
                 itemCount: app.continueList.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (ctx, i) {
@@ -285,7 +329,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(22, 6, 22, 30),
+            padding: const EdgeInsets.fromLTRB(28, 8, 28, 30),
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 160, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.92),

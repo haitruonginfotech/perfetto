@@ -1,7 +1,7 @@
 name: retrokit
 description: "RetroKit: chơi game cổ điển trên Android TV / iOS. Giao diện Flutter, lõi Rust (libretro)."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.1+4
 
 environment:
   sdk: ^3.14.0
@@ -20,8 +20,17 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: RacingSansOne
+      fonts:
+        - asset: assets/fonts/RacingSansOne-Regular.ttf
   assets:
     - assets/
     # roms-begin (tools/bundle_roms.py tự cập nhật)
     - assets/roms/
+    - assets/roms/arcade/
+    - assets/roms/gba/
+    - assets/roms/megadrive/
+    - assets/roms/nes/
+    - assets/roms/snes/
     # roms-end

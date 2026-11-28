@@ -22,10 +22,22 @@
   Battletoads MD, Contra NES, Super Mario World — có khung hình, ảnh bìa, lưu để chơi tiếp.
 - Quét 18 GB (5668 file) ~22 s; khớp metadata NES 91%, SNES 94%, GBA 93%, arcade cao hơn sau khi sửa parser.
 - Giao diện chạy trên Linux desktop: lọc, điều hướng phím, chơi, menu, thoát → ảnh bìa + "Chơi tiếp".
-- APK release (arm64-v8a + armeabi-v7a, minSdk 26) build + ký được; **chưa chạy trên TV box thật**.
+- APK release (arm64-v8a + armeabi-v7a, minSdk 26) build + ký được.
+- TV box thật X98Plus (Amlogic S4, Mali-G31, Android 11, userspace 32-bit armeabi-v7a, RAM 2 GB): quét 2783 ROM
+  có sẵn trong /storage/emulated/0/RetroArch, NES 60 fps, FBNeo CPS1 59 fps, Mega Drive OK, AAudio MMAP 48 kHz,
+  ảnh bìa + Chơi tiếp OK. Log có cảnh báo `EGL surface: EGL failed to allocate resources` lúc mở game nhưng
+  hình vẫn ra (thử lại thành công) — theo dõi thêm.
 
 ## Cần làm tiếp
-- Thử trên TV box thật: hiệu năng GLES, độ trễ AAudio, mapping tay cầm các hãng.
+- Thử tay cầm thật (Bluetooth/USB) các hãng, 2 người chơi; thử box 64-bit.
 - iOS: cần Mac/Xcode; đóng gói core dạng framework; dùng đường frame_copy (hoặc Metal sau).
 - Neo Geo cần `neogeo.zip`.
 - Có thể thêm: tải ảnh bìa libretro-thumbnails khi có mạng, cấu hình nút, shader scanline.
+
+## Thử trên box qua ADB
+```
+adb connect <ip-box>:5555
+adb install -r RetroKit-x.y.z.apk
+adb logcat | grep -iE "retrokit|FATAL"      # log lõi Rust có tag "retrokit"
+adb logcat -b crash                         # backtrace khi crash
+```
